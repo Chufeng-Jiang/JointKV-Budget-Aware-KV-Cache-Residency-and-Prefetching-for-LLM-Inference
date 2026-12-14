@@ -1,0 +1,14 @@
+models:
+  qwen14b:
+    source: unsloth/Qwen2.5-14B-Instruct-bnb-4bit
+    upstream: Qwen/Qwen2.5-14B-Instruct
+    role: primary
+  qwen7b:
+    source: unsloth/Qwen2.5-7B-Instruct-bnb-4bit
+    upstream: Qwen/Qwen2.5-7B-Instruct
+    role: size_control
+  llama8b:
+    source: unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit
+    upstream: meta-llama/Meta-Llama-3.1-8B-Instruct
+    role: architecture_control
+# Actual immutable revisions are saved under each model's jointkv-source.json.

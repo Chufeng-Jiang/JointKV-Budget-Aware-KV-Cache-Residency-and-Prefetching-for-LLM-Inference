@@ -1,0 +1,15 @@
+context,batch,output,reference,max_abs,mean_abs,kv,tokens,steps
+16384,1,8,custom,0.0,0.0,True,True,3
+2048,1,8,gpu,0.0,0.0,True,True,3
+2048,2,8,gpu,0.0,0.0,True,True,3
+2048,4,8,gpu,0.0,0.0,True,True,3
+4096,1,128,gpu,0.0,0.0,True,True,3
+4096,1,8,gpu,0.0,0.0,True,True,3
+4096,1,8,gpu,0.0,0.0,True,True,3
+4096,2,128,gpu,0.0,0.0,True,True,3
+4096,2,128,gpu,0.0,0.0,True,True,3
+4096,2,8,gpu,0.0,0.0,True,True,3
+4096,4,8,custom,0.0,0.0,True,True,3
+8192,1,128,gpu,0.0,0.0,True,True,3
+8192,1,8,gpu,0.0,0.0,True,True,3
+8192,2,8,custom,0.0,0.0,True,True,3

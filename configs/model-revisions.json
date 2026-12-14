@@ -1,0 +1,5 @@
+{
+  "unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit": "f15c379fb32bb402fa06a7ae9aecb1febf4b79ec",
+  "unsloth/Qwen2.5-7B-Instruct-bnb-4bit": "bdd404162d94997f390efbfa660eb3f21cbbc81d",
+  "unsloth/Qwen2.5-14B-Instruct-bnb-4bit": "63af63299c76dc5f79e0b0801e11304f95760ec2"
+}

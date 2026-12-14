@@ -1,0 +1,7 @@
+# Historical RD11 design. Keep the control separate from the constant-slot series.
+models: {14: qwen14b, 7: qwen7b, 8: llama8b}
+slots: 11
+distances: [0, 1, 2, 3, 4]
+controls: [[9, 1]]
+time: {steps: 7, seed: 1213, repeats: 5}
+trace: {steps: 4, seed: 9317, repeats: 3}

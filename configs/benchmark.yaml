@@ -1,0 +1,9 @@
+# A bounded correctness run. Existing CLI defaults remain available without --config.
+model: qwen14b
+mode: correctness
+context: 128
+batch: 1
+output: 8
+budget: 2048
+total_budget: 12288
+results: results/checks/correctness.jsonl
