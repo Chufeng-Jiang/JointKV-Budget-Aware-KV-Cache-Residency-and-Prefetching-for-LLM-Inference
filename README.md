@@ -89,6 +89,25 @@ R9/D2 在五组负载上的延迟中位数都最低，但 Llama 8B 的配对区�
 
 [固定配置汇总](docs/figures/matched.csv) · [配对比较](docs/figures/paired.csv) · [预算与消融汇总](docs/figures/summary.csv) · [切换正确性](docs/figures/correctness.csv)
 
+## 开发与维护
+
+项目使用 Python 3.11 和可编辑安装。运行命令时位于项目根目录，实验数据、日志及模型不纳入 Git。已有环境可用以下命令查看依赖状态和解析配置，均不加载模型。
+
+```bash
+source .venv/bin/activate
+jointkv doctor
+jointkv validate --config configs/benchmark.yaml --model qwen7b
+jointkv run --help
+```
+
+- `cache/` 和 `policy.py` 管理层布局、预取距离与迁移成本。`runtime/` 执行模型前向与计时，`integration/` 保留 Transformers 补丁。
+- `benchmark/` 管理候选配置、单次执行和结果写入。`experiments/` 保留实验入口，`workflows/` 负责编排、预算和进程管理。
+- `profiling/` 采集和解析 GPU 事件，`analysis/` 生成统计与图表。
+
+命令行参数优先于 YAML。使用 `jointkv run --config configs/benchmark.yaml --run-dir results/my-run` 会启动真实模型推理，并在新目录写入 `measurements.jsonl` 和 `manifest.json`。已有同名目录时会停止，避免混入旧结果。
+
+[GitHub Actions](.github/workflows/ci.yml) 在推送与合并请求时检查代码、Shell 语法及 CLI 配置。手动触发并选择 `cpu_tests` 才会执行 CPU 单元和集成测试。CI 不运行 GPU 实验或依赖本地 Nsight 轨迹的回归测试。
+
 ## Reproduction
 
 以下命令在 WSL2 / Linux 的 Bash 中执行，从仓库根目录开始。已有环境可以跳过安装。图表和精简 CSV 已保存在 `docs/figures/`，浏览结果无需下载模型。

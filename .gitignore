@@ -17,3 +17,12 @@ tools/nsight/
 build/
 dist/
 *.egg-info/
+
+# Local tools, secrets, and isolated captures from the documented commands
+.env
+.env.*
+!.env.example
+.pytest_cache/
+/rd11-replay.*/
+/jointkv-run.*/
+/jointkv-full.*/
