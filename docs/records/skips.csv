@@ -1,0 +1,8 @@
+context,batch,output,budget,reason
+2048,2,8,256,no feasible calibrated configuration
+2048,4,8,256,no feasible calibrated configuration
+4096,2,128,256,no feasible calibrated configuration
+4096,2,128,256,no feasible calibrated configuration
+4096,2,8,256,no feasible calibrated configuration
+4096,4,8,256,no feasible calibrated configuration
+8192,2,8,256,no feasible calibrated configuration

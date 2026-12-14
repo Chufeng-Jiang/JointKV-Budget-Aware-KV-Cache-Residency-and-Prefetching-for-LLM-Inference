@@ -110,99 +110,14 @@ Command-line arguments override YAML settings. Running `jointkv run --config con
 
 ## Reproduction
 
-Run these commands in Bash on WSL2 or Linux from the repository root. Skip installation if your environment is ready. You can browse the figures and summary CSV files in `docs/figures/` without downloading models.
+Follow the [step-by-step reproduction guide](docs/reproduction.md) for environment setup, data preparation, GPU profiling, budget sweeps, ablations, and migration checks.
 
-### 1. Set up the environment
-
-Install an NVIDIA driver, Git, and uv. For a fresh checkout, use the pinned Transformers commit and dependencies below.
+To verify the published tables on CPU, install [uv](https://docs.astral.sh/uv/) and run this command from the repository root.
 
 ```bash
-uv venv --python 3.11.15 .venv
-source .venv/bin/activate
-mkdir -p vendor results logs profiling
-git clone --depth 1 --branch v4.57.3 https://github.com/huggingface/transformers.git vendor/transformers
-git -C vendor/transformers rev-parse HEAD
-# Expected commit 47b0e478f324b54f177ea7998a0791870fdd0324
-uv pip install -r requirements.lock \
-  --extra-index-url https://download.pytorch.org/whl/cu124 \
-  --index-strategy unsafe-best-match
-uv pip install --no-deps -e .
-python -m jointkv.integration.patch_transformers
-jointkv doctor
+uv run --no-project --isolated --python 3.11.15 \
+  --with numpy==2.4.6 --with pandas==3.1.2 --with matplotlib==3.11.2 \
+  python scripts/replay_records.py
 ```
 
-### 2. Option A — Rebuild figures from existing measurements
-
-This option requires the original JSONL records, GPU telemetry, and Nsight SQLite files. These commands link the inputs into a separate directory and write the fixed-budget analysis there. If you only have the summary CSV files in the repository, use the figures above.
-
-```bash
-source .venv/bin/activate
-repo="$PWD"
-replay=$(mktemp -d "$repo/rd11-replay.XXXXXX")
-mkdir -p "$replay/results/rd11"
-ln -s "$repo"/results/rd11/{*.jsonl,*.sqlite,*-gpu.csv} "$replay/results/rd11/"
-(cd "$replay" && jointkv analyze rd11)
-echo "$replay/results/rd11/REPORT.md"
-```
-
-### 3. Option B — Collect new measurements with real models
-
-Start with a fresh checkout. See [model-revisions.json](configs/model-revisions.json) for model versions. The data preparation script resolves dataset revisions at download time. The original runs used LongBench revision `5e628be450b7e67fb7ae6e201bd6d8f7056f7672`. To reuse the exact inputs, keep the original `datasets/` directory and skip both data preparation commands.
-
-```bash
-source .venv/bin/activate
-python -m jointkv.data.download --model unsloth/Qwen2.5-14B-Instruct-bnb-4bit
-python -m jointkv.data.download --model unsloth/Qwen2.5-7B-Instruct-bnb-4bit
-python -m jointkv.data.download --model unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit
-python -m jointkv.data.prepare_data
-# The 16K experiments require PG-19
-python -m jointkv.data.prepare_extra_data
-bash scripts/install_nsight.sh
-```
-
-**Fixed-slot sweep.** Continue in the same Bash session. These commands create a fresh run directory and reuse the models and datasets. Prepare prefill snapshots for the 14B model first. The 7B and 8B models run prefill during the sweep. By default, `jointkv profile rd11` covers the five workloads above. See [allocation.yaml](configs/allocation.yaml) for settings.
-
-```bash
-repo="$PWD"
-export TZ=America/New_York
-work=$(mktemp -d "$repo/jointkv-run.XXXXXX")
-ln -s "$repo"/{models,datasets,configs,tools} "$work/"
-cd "$work"
-mkdir -p results logs profiling
-
-jointkv extend 8192 1 8 5 prepare
-jointkv extend 4096 1 8 5 prepare
-jointkv extend 4096 2 8 5 prepare
-jointkv profile rd11
-python -m jointkv.analysis.rd11
-```
-
-`results/rd11/trials.csv` contains timing and trace metrics for the new run. The full report applies the original 810 MHz and PCIe Gen4 ×8 filters and includes text specific to the original study. Other machines may yield no matching blocks. Use the new CSV files to interpret your run. The original 498 records included extra repetitions and resumed runs after interruptions, so the default sweep may produce a different record count.
-
-**14B budget, ablation, and dynamic reconfiguration experiments.** Continue in `$work`. The four arguments specify input length, batch size, output token count, and measured repetitions, in that order. These commands compare short and long generations for a single 8K request. The analysis requires concurrent GPU telemetry and interprets timestamps in US Eastern time. These experiments append records, so use a fresh working directory for each repeat.
-
-```bash
-(
-  set -e
-  export TZ=America/New_York
-  nvidia-smi --query-gpu=timestamp,name,pstate,memory.used,utilization.gpu,temperature.gpu,power.draw,clocks.gr,clocks.mem \
-    --format=csv -l 1 > results/extension/gpu.csv &
-  monitor=$!
-  trap 'kill "$monitor" 2>/dev/null || true' EXIT
-  jointkv extend 8192 1 8 5
-  jointkv extend 8192 1 128 5
-)
-jointkv analyze extension
-```
-
-**Full evaluation across 12 workloads.** To run all workloads in place of the two 8K comparisons above, use the commands below in a fresh working directory. The driver collects telemetry automatically. The argument `8` sets an eight-hour time limit, which may expire before all workloads finish. Look for `summary.csv`, `migration.csv`, and `correctness.csv` under `results/extension/`.
-
-```bash
-cd "$repo"
-full=$(mktemp -d "$repo/jointkv-full.XXXXXX")
-ln -s "$repo"/{models,datasets,configs,tools} "$full/"
-cd "$full"
-mkdir -p results logs
-TZ=America/New_York python -m jointkv.workflows.run_extension 8
-jointkv analyze extension
-```
+The [archived measurements](docs/records/) include all 498 fixed-allocation records before clock filtering, 600 measured 14B trials, calibration records, telemetry, and migration checks. The replay checks ten CSV tables and prints the output directory. It requires no GPU or model downloads. Raw Nsight databases, model weights and datasets stay local.
