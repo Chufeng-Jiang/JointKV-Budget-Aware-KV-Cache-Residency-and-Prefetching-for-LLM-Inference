@@ -26,3 +26,47 @@ dist/
 /rd11-replay.*/
 /jointkv-run.*/
 /jointkv-full.*/
+
+# Local Python environments, tooling and coverage
+venv/
+env/
+.python_history
+*.pyo
+.mypy_cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local credentials and keys
+.netrc
+.git-credentials
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local manuscripts, logs, checkpoints and profiler exports
+/paper/
+*.log
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.qdrep
+*.ncu-rep
+*.sqlite-wal
+*.sqlite-shm
